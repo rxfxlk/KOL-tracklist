@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#D4537E">
+<title>Unnie's Room — KOL Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Kanit:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --pink:#D4537E;--pink-light:#FBEAF0;--pink-mid:#F4C0D1;--pink-dark:#72243E;
+  --green:#3B6D11;--green-light:#EAF3DE;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --red:#A32D2D;--red-light:#FCEBEB;
+  --bg:#FAFAF9;--surface:#FFFFFF;--border:#E8E6E1;--border2:#D3D1C7;
+  --text:#1A1A18;--text2:#5F5E5A;--text3:#888780;
+  --radius:10px;--radius-lg:14px;
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px;}
+
+/* NAV */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0;display:flex;align-items:stretch;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.nav-brand{font-family:'Kanit',sans-serif;font-size:15px;font-weight:500;color:var(--pink-dark);padding:0 16px;display:flex;align-items:center;border-right:1px solid var(--border);white-space:nowrap;}
+.nav-tabs{display:flex;flex:1;overflow-x:auto;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{flex:1;min-width:80px;padding:14px 8px;font-family:'Sarabun',sans-serif;font-size:13px;color:var(--text2);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;}
+.nav-tab.active{color:var(--pink);border-bottom-color:var(--pink);font-weight:600;}
+
+/* PAGES */
+.page{display:none;padding:16px;}
+.page.active{display:block;}
+
+/* SECTION HEADING */
+.sec-head{font-family:'Kanit',sans-serif;font-size:14px;font-weight:500;color:var(--text2);letter-spacing:.04em;margin-bottom:12px;}
+
+/* SUMMARY CARDS */
+.summary-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;}
+.sc-label{font-size:11px;color:var(--text3);margin-bottom:4px;}
+.sc-val{font-size:22px;font-weight:600;color:var(--text);font-family:'Kanit',sans-serif;}
+.sc-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* MONTH BAR */
+.month-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.month-bar label{font-size:13px;color:var(--text2);}
+.month-bar select{flex:1;height:36px;font-size:13px;border:1px solid var(--border2);border-radius:var(--radius);padding:0 10px;background:var(--surface);color:var(--text);font-family:'Sarabun',sans-serif;}
+
+/* BRANCH CARDS */
+.branch-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.bc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;}
+.bc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.bc-name{font-size:14px;font-weight:600;color:var(--text);}
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;}
+.b-ok{background:var(--green-light);color:var(--green);}
+.b-warn{background:var(--amber-light);color:var(--amber);}
+.b-danger{background:var(--red-light);color:var(--red);}
+.prog-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.prog-track{flex:1;height:6px;background:#F1EFE8;border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;transition:width .4s ease;}
+.fill-ok{background:var(--green);}
+.fill-warn{background:var(--amber);}
+.fill-danger{background:var(--red);}
+.prog-txt{font-size:13px;font-weight:600;color:var(--text2);min-width:36px;text-align:right;}
+.bc-sub{font-size:12px;color:var(--text3);}
+.kol-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.kol-chip{font-size:11px;padding:2px 8px;background:#F1EFE8;border-radius:20px;color:var(--text2);}
+
+/* FORM */
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px;}
+.form-title{font-family:'Kanit',sans-serif;font-size:15px;font-weight:500;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.form-title span{font-size:18px;}
+.fg{margin-bottom:12px;}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:.02em;}
+.fg input,.fg select,.fg textarea{width:100%;font-size:14px;font-family:'Sarabun',sans-serif;border:1px solid var(--border2);border-radius:var(--radius);padding:10px 12px;background:var(--surface);color:var(--text);-webkit-appearance:none;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(212,83,126,.12);}
+.fg textarea{resize:vertical;min-height:72px;line-height:1.5;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fg-note{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* TREATMENT TAGS */
+.treatment-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.tt{padding:6px 12px;border:1px solid var(--border2);border-radius:20px;font-size:13px;cursor:pointer;background:var(--surface);color:var(--text2);transition:all .15s;user-select:none;}
+.tt.selected{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600;}
+
+/* BUTTONS */
+.btn-submit{width:100%;height:48px;background:var(--pink);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;margin-top:4px;transition:background .15s;}
+.btn-submit:active{background:var(--pink-dark);}
+.btn-submit.editing{background:var(--amber);}
+.btn-cancel{width:100%;height:40px;background:transparent;border:1px solid var(--border2);border-radius:var(--radius);font-size:14px;color:var(--text2);cursor:pointer;font-family:'Sarabun',sans-serif;margin-top:8px;}
+
+/* LOG LIST */
+.log-filters{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;}
+.log-filters select{height:34px;font-size:12px;font-family:'Sarabun',sans-serif;border:1px solid var(--border2);border-radius:var(--radius);padding:0 10px;background:var(--surface);color:var(--text);min-width:130px;-webkit-appearance:none;}
+.log-list{display:flex;flex-direction:column;gap:8px;}
+.log-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;}
+.log-item.editing-hl{border-color:var(--amber);background:#FFFBF5;}
+.li-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.li-name{font-size:14px;font-weight:600;color:var(--text);}
+.li-branch{font-size:11px;padding:2px 8px;background:var(--pink-light);color:var(--pink-dark);border-radius:20px;font-weight:600;white-space:nowrap;}
+.li-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;align-items:center;}
+.li-tag{font-size:11px;padding:2px 7px;background:#F1EFE8;color:var(--text2);border-radius:20px;}
+.li-treatment{font-size:12px;font-weight:600;color:var(--pink-dark);margin-bottom:4px;}
+.li-hair-hist{font-size:12px;color:var(--text2);margin-bottom:4px;padding:6px 10px;background:#F9F8F6;border-radius:8px;border-left:3px solid var(--pink-mid);}
+.li-note{font-size:12px;color:var(--text3);font-style:italic;}
+.li-link{font-size:12px;color:var(--pink);text-decoration:none;}
+.li-actions{display:flex;gap:6px;margin-top:10px;}
+.btn-edit,.btn-del{flex:1;height:34px;font-size:12px;font-family:'Sarabun',sans-serif;border-radius:var(--radius);border:1px solid var(--border2);background:transparent;cursor:pointer;font-weight:600;}
+.btn-edit{color:var(--amber);}
+.btn-edit:active{background:var(--amber-light);}
+.btn-del{color:var(--red);}
+.btn-del:active{background:var(--red-light);}
+.empty{text-align:center;padding:2rem;color:var(--text3);font-size:14px;line-height:2;}
+
+/* LINE SECTION */
+.line-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px;}
+.line-card h3{font-family:'Kanit',sans-serif;font-size:15px;font-weight:500;color:var(--text);margin-bottom:12px;}
+.step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--pink);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-body{flex:1;}
+.step-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.step-desc{font-size:13px;color:var(--text2);line-height:1.6;}
+.step-desc a{color:var(--pink);}
+.code-block{background:#F1EFE8;border-radius:8px;padding:10px 12px;font-family:monospace;font-size:12px;color:var(--text);margin-top:8px;overflow-x:auto;white-space:pre;}
+.msg-preview{background:#EAF3DE;border-radius:12px;border-bottom-left-radius:2px;padding:12px 14px;font-size:13px;color:#2C3A1E;line-height:1.7;white-space:pre-wrap;margin-top:8px;}
+.btn-line{width:100%;height:44px;background:#06C755;color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif;margin-top:4px;}
+.send-status{font-size:13px;color:var(--text2);margin-top:8px;text-align:center;}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1A1A18;color:#fff;font-size:13px;font-family:'Sarabun',sans-serif;padding:10px 20px;border-radius:99px;z-index:999;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* BOTTOM NAV (mobile) */
+@media(max-width:600px){
+  .nav-brand{display:none;}
+  .nav-tab{font-size:11px;padding:10px 4px;}
+  body{padding-bottom:0;}
+  .fg-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Unnie's Room</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="go('dashboard')">📊 Dashboard</button>
+    <button class="nav-tab" onclick="go('entry')">✏️ กรอกข้อมูล</button>
+    <button class="nav-tab" onclick="go('line')">💬 Line Setup</button>
+  </div>
+</nav>
+
+<!-- ===================== DASHBOARD ===================== -->
+<div class="page active" id="page-dashboard">
+  <div class="month-bar">
+    <label>เดือน</label>
+    <select id="dash-month"></select>
+  </div>
+  <div class="summary-row">
+    <div class="sc"><div class="sc-label">KOL รวมทั้งหมด</div><div class="sc-val" id="d-total">0</div><div class="sc-sub">เป้า <span id="d-target">60</span> คน/เดือน</div></div>
+    <div class="sc"><div class="sc-label">ความคืบหน้า</div><div class="sc-val" id="d-pct">0%</div><div class="sc-sub" id="d-remain">เหลืออีก 60 คน</div></div>
+    <div class="sc"><div class="sc-label">สาขาถึง KPI</div><div class="sc-val" id="d-done">0/6</div><div class="sc-sub">สาขา</div></div>
+    <div class="sc"><div class="sc-label">Source หลัก</div><div class="sc-val" id="d-src" style="font-size:15px;margin-top:4px;">—</div><div class="sc-sub" id="d-src-ct"></div></div>
+  </div>
+  <div class="sec-head">รายสาขา</div>
+  <div class="branch-list" id="branch-list"></div>
+</div>
+
+<!-- ===================== ENTRY ===================== -->
+<div class="page" id="page-entry">
+  <div class="form-card">
+    <div class="form-title"><span>✂️</span> <span id="form-title-txt">บันทึก KOL ใหม่</span></div>
+    <input type="hidden" id="edit-id">
+
+    <div class="fg">
+      <label>ชื่อร้านเสริมสวย (KOL studio)</label>
+      <input type="text" id="f-studio" placeholder="เช่น The Norma Studio, Kard Hair" />
+    </div>
+
+    <div class="fg-row">
+      <div class="fg">
+        <label>สาขา Unnie's Room *</label>
+        <select id="f-branch">
+          <option value="">เลือกสาขา</option>
+          <option>Unnie's Room</option>
+          <option>Monster Brother</option>
+          <option>The Norma</option>
+          <option>HN House</option>
+          <option>HN Garden</option>
+          <option>Cut Lab</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>วันนัดเข้าร้าน *</label>
+        <input type="datetime-local" id="f-datetime" />
+      </div>
+    </div>
+
+    <div class="fg">
+      <label>ชื่อ KOL / @handle *</label>
+      <input type="text" id="f-name" placeholder="เช่น BG พาสต้า, @pasta_beauty" />
+    </div>
+
+    <div class="fg">
+      <label>ทรีทเมนต์ที่ทำ (เลือกได้หลายอย่าง)</label>
+      <div class="treatment-tags" id="treatment-tags">
+        <span class="tt" onclick="toggleTreatment(this)">ดัด</span>
+        <span class="tt" onclick="toggleTreatment(this)">ยืด</span>
+        <span class="tt" onclick="toggleTreatment(this)">ทำสี</span>
+        <span class="tt" onclick="toggleTreatment(this)">ฟอกสี</span>
+        <span class="tt" onclick="toggleTreatment(this)">ไฮไลต์</span>
+        <span class="tt" onclick="toggleTreatment(this)">ทรีตเมนต์</span>
+        <span class="tt" onclick="toggleTreatment(this)">ตัดผม</span>
+        <span class="tt" onclick="toggleTreatment(this)">เซ็ต</span>
+      </div>
+      <input type="text" id="f-treatment-other" placeholder="อื่นๆ เพิ่มเติม..." style="margin-top:8px;" />
+    </div>
+
+    <div class="fg">
+      <label>ประวัติทำสีผม</label>
+      <textarea id="f-hair-history" placeholder="เช่น ล่าสุดทำสีไม่ฟอกเดือนมค 2026, ฟอกมา 2 ครั้ง..."></textarea>
+    </div>
+
+    <div class="fg-row">
+      <div class="fg">
+        <label>แพลตฟอร์ม</label>
+        <select id="f-platform">
+          <option>TikTok</option>
+          <option>Instagram</option>
+          <option>Facebook</option>
+          <option>YouTube</option>
+          <option>X (Twitter)</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>แหล่งที่มา (Source)</label>
+        <select id="f-source">
+          <option>Hiip Asia</option>
+          <option>StarNgage</option>
+          <option>Tellscore</option>
+          <option>Mfluencer</option>
+          <option>Outreach ตรง</option>
+          <option>แนะนำจากร้าน</option>
+          <option>อื่นๆ</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label>Account Link (Social / Profile)</label>
+      <input type="url" id="f-link" placeholder="https://www.tiktok.com/@..." />
+      <div class="fg-note">วาง link account ของ KOL</div>
+    </div>
+
+    <div class="fg">
+      <label>หมายเหตุเพิ่มเติม</label>
+      <textarea id="f-note" placeholder="จำนวน followers, ประเภท content, ข้อสังเกตอื่นๆ..."></textarea>
+    </div>
+
+    <button class="btn-submit" id="btn-submit" onclick="submitEntry()">+ บันทึก KOL</button>
+    <button class="btn-cancel" id="btn-cancel" style="display:none" onclick="cancelEdit()">ยกเลิกการแก้ไข</button>
+  </div>
+
+  <div class="sec-head">ประวัติการบันทึก</div>
+  <div class="log-filters">
+    <select id="filter-branch" onchange="renderLog()">
+      <option value="">ทุกสาขา</option>
+      <option>Unnie's Room</option>
+      <option>Monster Brother</option>
+      <option>The Norma</option>
+      <option>HN House</option>
+      <option>HN Garden</option>
+      <option>Cut Lab</option>
+    </select>
+    <select id="filter-src" onchange="renderLog()">
+      <option value="">ทุก Source</option>
+      <option>Hiip Asia</option>
+      <option>StarNgage</option>
+      <option>Tellscore</option>
+      <option>Mfluencer</option>
+      <option>Outreach ตรง</option>
+      <option>แนะนำจากร้าน</option>
+    </select>
+  </div>
+  <div class="log-list" id="log-list"></div>
+</div>
+
+<!-- ===================== LINE SETUP ===================== -->
+<div class="page" id="page-line">
+  <div class="line-card">
+    <h3>📋 ขั้นตอนเชื่อม Line Messaging API</h3>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">สร้าง Provider และ Channel</div>
+        <div class="step-desc">ไปที่ <a href="https://developers.line.biz/console/" target="_blank">developers.line.biz/console</a><br>→ Create Provider → Create a Messaging API channel<br>→ ตั้งชื่อ เช่น "Unnie's Room KOL Bot"</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">เปิด Reply & ปิด Auto-reply</div>
+        <div class="step-desc">ใน LINE Official Account Manager<br>→ Settings → Response Settings<br>→ เปิด "Webhooks" → ปิด "Auto-reply messages"</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Copy Channel Access Token</div>
+        <div class="step-desc">ใน Developer Console → Channel → Messaging API tab<br>→ กด "Issue" ที่ Channel access token (long-lived)<br>→ Copy มาใส่ในช่องด้านล่าง</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">หา User ID ของตัวเอง</div>
+        <div class="step-desc">ใน Developer Console → Basic Settings<br>→ "Your user ID" (เริ่มด้วย U...)<br>หรือถ้าจะส่งเข้า Group: เปิด LINE → Group → Info → Invite bot → ดู Group ID จาก webhook log</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">ตั้ง Auto-send ทุกวัน (Google Apps Script)</div>
+        <div class="step-desc">สำหรับส่งอัตโนมัติทุกเช้า ใช้ Google Apps Script ฟรี:</div>
+        <div class="code-block">// วางใน Google Apps Script (script.google.com)
+const TOKEN = 'YOUR_CHANNEL_ACCESS_TOKEN';
+const TO    = 'YOUR_USER_OR_GROUP_ID';
+
+function sendDailyReport() {
+  const msg = buildReport(); // ดึงจาก Sheets
+  UrlFetchApp.fetch(
+    'https://api.line.me/v2/bot/message/push',
+    { method:'post',
+      contentType:'application/json',
+      headers:{'Authorization':'Bearer '+TOKEN},
+      payload: JSON.stringify({
+        to: TO,
+        messages:[{type:'text',text:msg}]
+      })
+    }
+  );
+}
+// ตั้ง Trigger: Triggers → Add trigger
+// → sendDailyReport → Time-driven → Day timer → 9am-10am</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="line-card">
+    <h3>🚀 ทดสอบส่งแจ้งเตือนตอนนี้</h3>
+    <div class="fg">
+      <label>Channel Access Token</label>
+      <input type="text" id="line-token" placeholder="ey..." />
+    </div>
+    <div class="fg">
+      <label>User ID หรือ Group ID</label>
+      <input type="text" id="line-uid" placeholder="U... หรือ C..." />
+    </div>
+    <div class="fg">
+      <label>ตัวอย่างข้อความที่จะส่ง</label>
+      <div class="msg-preview" id="line-preview">กด "สร้างข้อความ" เพื่อดู preview</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn-cancel" style="flex:1" onclick="buildPreview()">สร้างข้อความ Preview</button>
+      <button class="btn-line" style="flex:1" onclick="sendLineNow()">ส่งทดสอบ 🚀</button>
+    </div>
+    <div class="send-status" id="line-status"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MONTHS=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const BRANCHES=["Unnie's Room","Monster Brother","The Norma","HN House","HN Garden","Cut Lab"];
+const KPI=10;
+const now=new Date();
+let dashMonth=now.getMonth(), dashYear=now.getFullYear();
+
+// Month selector
+const mSel=document.getElementById('dash-month');
+MONTHS.forEach((m,i)=>{
+  const o=document.createElement('option');
+  o.value=i; o.textContent=m+' '+dashYear;
+  if(i===dashMonth) o.selected=true;
+  mSel.appendChild(o);
+});
+mSel.onchange=()=>{dashMonth=+mSel.value;renderDashboard();};
+
+// Default datetime = now
+const pad=n=>String(n).padStart(2,'0');
+document.getElementById('f-datetime').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+// Storage
+function getAll(){try{return JSON.parse(localStorage.getItem('kol_v3')||'[]');}catch{return[];}}
+function saveAll(a){try{localStorage.setItem('kol_v3',JSON.stringify(a));}catch{}}
+
+function getMonth(m,y){return getAll().filter(e=>{const d=new Date(e.datetime||e.date);return d.getMonth()===m&&d.getFullYear()===y;});}
+
+// Nav
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const idx={dashboard:0,entry:1,line:2}[page];
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  if(page==='dashboard') renderDashboard();
+  if(page==='entry') renderLog();
+}
+
+// Treatment tags
+function toggleTreatment(el){el.classList.toggle('selected');}
+function getSelectedTreatments(){
+  return [...document.querySelectorAll('.tt.selected')].map(t=>t.textContent);
+}
+function setSelectedTreatments(arr){
+  document.querySelectorAll('.tt').forEach(t=>{
+    t.classList.toggle('selected', arr.includes(t.textContent));
+  });
+}
+
+// Dashboard
+function renderDashboard(){
+  const entries=getMonth(dashMonth,dashYear);
+  const total=entries.length, target=BRANCHES.length*KPI;
+  const pct=Math.round(total/target*100);
+  document.getElementById('d-total').textContent=total;
+  document.getElementById('d-target').textContent=target;
+  document.getElementById('d-pct').textContent=pct+'%';
+  document.getElementById('d-remain').textContent='เหลืออีก '+Math.max(0,target-total)+' คน';
+
+  const srcCount={};
+  entries.forEach(e=>{srcCount[e.source]=(srcCount[e.source]||0)+1;});
+  const top=Object.entries(srcCount).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('d-src').textContent=top?top[0].split(' ')[0]:'—';
+  document.getElementById('d-src-ct').textContent=top?top[1]+' KOL':'';
+
+  let done=0;
+  const list=document.getElementById('branch-list');
+  list.innerHTML='';
+  BRANCHES.forEach(br=>{
+    const be=entries.filter(e=>e.branch===br);
+    const c=be.length, p2=Math.min(100,Math.round(c/KPI*100));
+    if(c>=KPI) done++;
+    const st=c>=KPI?'ok':c>=KPI*.5?'warn':'danger';
+    const bt=st==='ok'?'ถึง KPI':st==='warn'?'กำลังดี':'ต้องเร่ง';
+    const chips=be.slice(0,4).map(e=>`<span class="kol-chip">${e.name}</span>`).join('')+(be.length>4?`<span class="kol-chip">+${be.length-4}</span>`:'');
+    const div=document.createElement('div');
+    div.className='bc';
+    div.innerHTML=`<div class="bc-top"><div class="bc-name">${br}</div><span class="badge b-${st}">${bt}</span></div><div class="prog-row"><div class="prog-track"><div class="prog-fill fill-${st}" style="width:${p2}%"></div></div><div class="prog-txt">${c}/${KPI}</div></div><div class="bc-sub">เหลืออีก ${Math.max(0,KPI-c)} คน • ${p2}%</div>${be.length>0?`<div class="kol-chips">${chips}</div>`:''}`;
+    list.appendChild(div);
+  });
+  document.getElementById('d-done').textContent=done+'/6';
+}
+
+// Submit
+function submitEntry(){
+  const branch=document.getElementById('f-branch').value;
+  const name=document.getElementById('f-name').value.trim();
+  const datetime=document.getElementById('f-datetime').value;
+  if(!branch||!name||!datetime){showToast('กรุณากรอก: สาขา, ชื่อ KOL, วันเวลา');return;}
+
+  const treatments=getSelectedTreatments();
+  const otherTx=document.getElementById('f-treatment-other').value.trim();
+  const allTx=[...treatments,...(otherTx?[otherTx]:[])];
+
+  const entry={
+    id:'k'+Date.now()+Math.random().toString(36).slice(2,6),
+    studio:document.getElementById('f-studio').value.trim(),
+    branch, name, datetime,
+    treatments:allTx,
+    hairHistory:document.getElementById('f-hair-history').value.trim(),
+    platform:document.getElementById('f-platform').value,
+    source:document.getElementById('f-source').value,
+    link:document.getElementById('f-link').value.trim(),
+    note:document.getElementById('f-note').value.trim(),
+    createdAt:new Date().toISOString()
+  };
+
+  const editId=document.getElementById('edit-id').value;
+  let all=getAll();
+  if(editId){
+    const idx=all.findIndex(e=>e.id===editId);
+    if(idx!==-1) all[idx]={...all[idx],...entry,id:editId};
+    showToast('แก้ไขสำเร็จ ✓');
+    cancelEdit();
+  } else {
+    all.push(entry);
+    showToast('บันทึก KOL สำเร็จ ✓');
+    resetForm();
+  }
+  saveAll(all);
+  renderLog();
+}
+
+function resetForm(){
+  ['f-studio','f-name','f-hair-history','f-link','f-note','f-treatment-other'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-branch').value='';
+  document.querySelectorAll('.tt').forEach(t=>t.classList.remove('selected'));
+  const n=new Date();
+  document.getElementById('f-datetime').value=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}T${pad(n.getHours())}:${pad(n.getMinutes())}`;
+}
+
+function startEdit(id){
+  const e=getAll().find(x=>x.id===id);
+  if(!e) return;
+  document.getElementById('edit-id').value=id;
+  document.getElementById('f-studio').value=e.studio||'';
+  document.getElementById('f-branch').value=e.branch;
+  document.getElementById('f-name').value=e.name;
+  document.getElementById('f-datetime').value=e.datetime;
+  setSelectedTreatments(e.treatments||[]);
+  document.getElementById('f-treatment-other').value='';
+  document.getElementById('f-hair-history').value=e.hairHistory||'';
+  document.getElementById('f-platform').value=e.platform||'TikTok';
+  document.getElementById('f-source').value=e.source||'Hiip Asia';
+  document.getElementById('f-link').value=e.link||'';
+  document.getElementById('f-note').value=e.note||'';
+  document.getElementById('form-title-txt').textContent='แก้ไขข้อมูล KOL';
+  document.getElementById('btn-submit').textContent='💾 บันทึกการแก้ไข';
+  document.getElementById('btn-submit').classList.add('editing');
+  document.getElementById('btn-cancel').style.display='block';
+  renderLog();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function cancelEdit(){
+  document.getElementById('edit-id').value='';
+  document.getElementById('form-title-txt').textContent='บันทึก KOL ใหม่';
+  document.getElementById('btn-submit').textContent='+ บันทึก KOL';
+  document.getElementById('btn-submit').classList.remove('editing');
+  document.getElementById('btn-cancel').style.display='none';
+  resetForm();
+  renderLog();
+}
+
+function deleteEntry(id){
+  if(!confirm('ลบรายการนี้?')) return;
+  saveAll(getAll().filter(e=>e.id!==id));
+  if(document.getElementById('edit-id').value===id) cancelEdit();
+  renderLog();
+  showToast('ลบสำเร็จ');
+}
+
+// Log
+function renderLog(){
+  const fb=document.getElementById('filter-branch').value;
+  const fs=document.getElementById('filter-src').value;
+  let entries=getAll();
+  if(fb) entries=entries.filter(e=>e.branch===fb);
+  if(fs) entries=entries.filter(e=>e.source===fs);
+  entries=[...entries].reverse();
+
+  const list=document.getElementById('log-list');
+  list.innerHTML='';
+  const editId=document.getElementById('edit-id').value;
+
+  if(!entries.length){
+    list.innerHTML='<div class="empty">ยังไม่มีข้อมูล<br>กรอก KOL ใหม่จากฟอร์มด้านบน</div>';
+    return;
+  }
+
+  entries.forEach(e=>{
+    const d=new Date(e.datetime||e.date);
+    const thDays=['อา','จ','อ','พ','พฤ','ศ','ส'];
+    const dateStr=`${thDays[d.getDay()]} ${d.getDate()}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)} ${pad(d.getHours())}.${pad(d.getMinutes())}`;
+    const tx=(e.treatments||[]).join(', ')+(e.treatments?.length&&document.getElementById?'':'');
+    const item=document.createElement('div');
+    item.className='log-item'+(e.id===editId?' editing-hl':'');
+    item.innerHTML=`
+      <div class="li-top">
+        <div>
+          <div class="li-name">${e.name}${e.studio?` · <span style="font-weight:400;color:var(--text2)">${e.studio}</span>`:''}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px;">${dateStr}</div>
+        </div>
+        <span class="li-branch">${e.branch.replace('สาขา ','').replace(' (','<br>(')}</span>
+      </div>
+      ${tx?`<div class="li-treatment">>> ${tx}</div>`:''}
+      ${e.hairHistory?`<div class="li-hair-hist">ประวัติสีผม: ${e.hairHistory}</div>`:''}
+      <div class="li-row">
+        <span class="li-tag">${e.platform}</span>
+        <span class="li-tag">${e.source}</span>
+      </div>
+      ${e.link?`<a class="li-link" href="${e.link}" target="_blank">🔗 Account Link</a>`:''}
+      ${e.note?`<div class="li-note">${e.note}</div>`:''}
+      <div class="li-actions">
+        <button class="btn-edit" onclick="startEdit('${e.id}')">✏️ แก้ไข</button>
+        <button class="btn-del" onclick="deleteEntry('${e.id}')">🗑 ลบ</button>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+// Line
+function buildLineMsg(){
+  const entries=getMonth(dashMonth,dashYear);
+  let msg=`📊 รายงาน KOL — ${MONTHS[dashMonth]} ${dashYear}\n━━━━━━━━━━━━━━\n`;
+  let total=0;
+  BRANCHES.forEach(br=>{
+    const c=entries.filter(e=>e.branch===br).length;
+    total+=c;
+    const remain=Math.max(0,KPI-c);
+    const icon=c>=KPI?'✅':c>=KPI*.5?'🟡':'🔴';
+    msg+=`${icon} ${br.replace('สาขา ','')}: ${c}/${KPI} (เหลือ ${remain})\n`;
+  });
+  msg+=`━━━━━━━━━━━━━━\n📌 รวม ${total}/${BRANCHES.length*KPI} KOL`;
+  return msg;
+}
+
+function buildPreview(){
+  document.getElementById('line-preview').textContent=buildLineMsg();
+}
+
+async function sendLineNow(){
+  const token=document.getElementById('line-token').value.trim();
+  const uid=document.getElementById('line-uid').value.trim();
+  const status=document.getElementById('line-status');
+  if(!token||!uid){showToast('กรุณากรอก Token และ User ID');return;}
+  status.textContent='กำลังส่ง...';
+  try{
+    const res=await fetch('https://api.line.me/v2/bot/message/push',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify({to:uid,messages:[{type:'text',text:buildLineMsg()}]})
+    });
+    if(res.ok) status.textContent='✅ ส่งสำเร็จ!';
+    else{const err=await res.json();status.textContent='❌ '+( err.message||res.status);}
+  }catch(e){status.textContent='❌ Error: '+e.message;}
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+renderDashboard();
+renderLog();
+</script>
+</body>
+</html>
